@@ -14,6 +14,13 @@ Standalone DC power meter for the Seeed Studio XIAO ESP32-C6, an INA228 I2C modu
 - [Base 3MF](3D%20Shell/PowerMeterCompact_Base.3mf) and [cover 3MF](3D%20Shell/PowerMeterCompact_Cover.3mf)
 - [Custom nanoCLR image](nanoCLR.bin) (verify target and version before flashing)
 
+## Assembled device
+
+<p align="center">
+  <img src="assets/photos/powermeter-front.jpg" alt="Assembled PowerMeter V1 with the display and XT60 connections" width="48%" />
+  <img src="assets/photos/powermeter-detail.jpg" alt="Close-up of the PowerMeter V1 display" width="48%" />
+</p>
+
 ## Hardware required
 
 | Qty. | Part | Notes |
