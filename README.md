@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # PowerMeter V1
 
 A compact, two-piece enclosure for a USB-powered Seeed Studio XIAO ESP32-C6, an INA228 current/voltage sensor module, and a 2.4-inch SPI display. Battery connections are routed through the meter using separate XT60 input and output sockets so the measured power path remains in series.
@@ -45,6 +44,7 @@ The exact XIAO GPIO assignments, display header pin order, and whether the displ
 ## Firmware and nanoFramework
 
 - [nanoFramework project](https://www.nanoframework.net/) — framework overview and getting started.
+- [nanoFramework source on GitHub](https://github.com/nanoframework/nanoFramework).
 - [nanoFramework documentation](https://docs.nanoframework.net/) — setup, deployment and API reference.
 - **PowerMeter firmware repository:** not linked yet. No firmware project or remote repository is present in this folder. Add its URL here when available.
 
