@@ -16,10 +16,7 @@ Standalone DC power meter for the Seeed Studio XIAO ESP32-C6, an INA228 I2C modu
 
 ## Assembled device
 
-<p align="center">
-  <img src="assets/photos/powermeter-front.jpg" alt="Assembled PowerMeter V1 with the display and XT60 connections" width="48%" />
-  <img src="assets/photos/powermeter-detail.jpg" alt="Close-up of the PowerMeter V1 display" width="48%" />
-</p>
+![PowerMeter V1](assets/photos/powermeter-reference.png)
 
 ## Hardware required
 
@@ -76,12 +73,6 @@ The enclosure is a two-piece 3D-printed case with a shallow-angle display mounte
 The front accepts two XT60 panel sockets, labelled IN and OUT. The case cut-outs target a 15.6 x 8 mm connector opening and two M3 mounting holes at 20 mm spacing. Check the purchased connector flange and PCB revisions against the CAD before printing. The cover has the PowerMeter V1, IN, and OUT labels and countersunk screw seats.
 
 Print the base and cover separately. Check fit of the display, INA228 module, XIAO, and sockets before soldering or applying adhesive. The XIAO is intended to be glued into its rear tray.
-
-### CAD previews
-
-![PowerMeter compact case preview](3D%20Shell/PowerMeterCompact_Preview.png)
-
-![PowerMeter case interior](3D%20Shell/PowerMeterCompact_Inside.png)
 
 ## Firmware behavior
 
