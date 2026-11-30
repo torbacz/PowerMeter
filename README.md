@@ -1,81 +1,111 @@
-# PowerMeter V1
+# PowerMeter
 
-A compact, two-piece enclosure for a USB-powered Seeed Studio XIAO ESP32-C6, an INA228 current/voltage sensor module, and a 2.4-inch SPI display. Battery connections are routed through the meter using separate XT60 input and output sockets so the measured power path remains in series.
+Standalone DC power meter for the Seeed Studio XIAO ESP32-C6, an INA228 I2C module with an R100 shunt, and the GMT024-08-SPI8P 240 x 320 ST7789 display. The firmware is written for .NET nanoFramework and a custom ESP32-C6 nanoCLR image with the native ST7789V driver.
 
-> **Project status:** This folder currently contains no firmware source, wiring diagram, or hardware photos. The board-to-board signal pin numbers and the INA228 screw-terminal wiring must be confirmed against the exact firmware and sensor-board schematic before powering the assembled unit.
+> **Status:** Firmware source and enclosure CAD are included. The firmware has not yet been deployed to the assembled hardware. Confirm the exact display and INA228 breakout revisions before wiring.
+
+## Project files
+
+- [Firmware solution](PowerMeter.sln)
+- [.NET nanoFramework project](PowerMeter/PowerMeter.nfproj)
+- [Firmware board pin configuration](PowerMeter/BoardConfiguration.cs)
+- [Enclosure CAD source](3D%20Shell/PowerMeterCompact.sc)
+- [Enclosure STEP model](3D%20Shell/PowerMeterCompact.step)
+- [Base 3MF](3D%20Shell/PowerMeterCompact_Base.3mf) and [cover 3MF](3D%20Shell/PowerMeterCompact_Cover.3mf)
+- [Custom nanoCLR image](nanoCLR.bin) (verify target and version before flashing)
 
 ## Hardware required
 
 | Qty. | Part | Notes |
-|---:|---|---|
-| 1 | Seeed Studio XIAO ESP32-C6 | Controller; USB-C port is accessible at the rear of the enclosure. The board is held in the rear tray with adhesive. |
-| 1 | 2.4-inch SPI display, model GMT024-08-SPI8P | ST7789-based display module, 240 × 320 pixels. Mounted at a shallow angle near the top of the main case. Confirm the module revision and connector pinout before wiring. |
-| 1 | INA228 sensor module with screw terminal block | The pictured module has VIN+, VBUS and VIN− screw terminals and GND, ALE, SCL, SDA and VCC header pins. It mounts to two case standoffs. |
-| 2 | XT60 panel-mount sockets | Battery **IN** and **OUT**. Case cut-outs are designed around a 15.6 × 8 mm connector opening and two M3 mounting holes at 20 mm spacing. Check the purchased socket's flange before printing. |
-| 1 | USB-C cable | Powers/programs the XIAO ESP32-C6. |
-| 1 set | M3 fasteners for XT60 sockets and enclosure | Choose lengths to suit the actual socket flange and printed wall thickness. |
-| 2 | INA228 mounting fasteners | Match the holes in the actual sensor PCB; the enclosure uses the two-hole mounting pattern. |
-| 1 set | Display mounting fasteners | Match the display PCB holes and the printed supports. |
-| 1 set | Cover fasteners | Countersunk screws seat in the chamfered cover holes. Verify screw head and length against the printed parts. |
-| As needed | Hook-up wire, solder, insulation | Select wire gauge and insulation for the expected battery current and voltage. |
+| ---: | --- | --- |
+| 1 | Seeed Studio XIAO ESP32-C6 | Controller. The USB-C port is accessible at the rear of the enclosure. |
+| 1 | INA228 current/voltage breakout with R100 shunt | I2C sensor board with screw terminals. The firmware assumes an R100 value of 0.1 ohm. Verify the actual board and shunt rating. |
+| 1 | GMT024-08-SPI8P display | 2.4-inch, 240 x 320 ST7789 panel. The firmware displays it in landscape orientation at 320 x 240. |
+| Optional | Normally-open momentary pushbutton | If fitted, connect between XIAO D1 and GND; a 2-second hold resets session totals. |
+| 2 | XT60 panel-mount sockets | Battery/source IN and load OUT, preserving a one-to-one pass-through path. |
+| 1 | USB-C cable | Powers and programs the XIAO. |
+| 1 set | M3 screws and nuts as needed | For XT60 sockets, display, INA228 board, and enclosure cover. Match screw lengths to the actual parts. |
+| As needed | Hook-up wire, solder, insulation | Size the power wiring for the intended current and voltage. |
 
-## Connections
+## Wiring
 
-### Battery power path
+### XIAO signal and power connections
 
-The two XT60 sockets are the power input and output of the meter:
+| XIAO pin | GPIO | Connect to |
+| --- | ---: | --- |
+| D2 | 2 | INA228 SDA |
+| D3 | 21 | INA228 SCL |
+| D4 | 22 | INA228 ALERT (module label may say ALE) |
+| D8 | 19 | Display SCL / SPI clock (native SPI SCK) |
+| D9 | 20 | SPI MISO route; no display wire is connected |
+| D10 | 18 | Display SDA / SPI MOSI (native SPI MOSI) |
+| D5 | 23 | Display CS |
+| D6 | 16 | Display BLK / backlight |
+| D7 | 17 | Display DC / data-command |
+| D0 | 0 | Display RST / reset |
+| D1 | 1 | Optional momentary reset button to GND |
+| 3V3 | - | INA228 logic VCC and display VCC |
+| GND | - | INA228 GND, display GND, and button GND |
+
+Use the board labels and firmware mapping above; do not infer GPIO numbers from connector position. The display module may label its SPI clock input SCL and its MOSI input SDA. Confirm the display revision and header labels before connecting.
+
+### Battery and INA228 power path
+
+Connect the battery/source to XT60 IN and the load to XT60 OUT. Route the positive conductor through the INA228 high-side current-measurement path; carry the negative return through as required by the breakout schematic.
 
 ```text
-Battery / source  ── XT60 IN ── INA228 current-sense path ── XT60 OUT ── Load
+Source / battery -> XT60 IN -> INA228 high-side measurement path -> XT60 OUT -> Load
+Source negative  -----------------------------------------------> Load negative
 ```
 
-Keep the source and load polarity consistent from IN to OUT. Route the positive conductor through the INA228 board's high-current measurement path and route the return conductor according to that board's schematic. The pictured board exposes three power terminals marked **VIN+**, **VBUS** and **VIN−**; confirm which terminal is source, load and voltage-sense on the exact board revision before connecting a battery. Do not infer the terminal order from physical position alone.
+The pictured breakout exposes screw terminals marked VIN+, VBUS, and VIN-. Verify the exact terminal function and board schematic before wiring; do not assume their physical order. Keep the XIAO and sensor logic at 3.3 V, and verify the INA228 I2C pull-ups are also tied to 3.3 V.
 
-### Controller and sensor/display signals
+The firmware configures the INA228 for an expected maximum current of 1.25 A and assumes a 0.1 ohm shunt. At 1 A, a 0.1 ohm shunt drops about 0.1 V and dissipates about 0.1 W. Confirm the breakout's shunt resistance, power rating, screw terminal rating, and voltage rating. The INA228 IC's 85 V common-mode rating does not guarantee that the breakout board supports 85 V.
 
-| From | To | Connection |
-|---|---|---|
-| XIAO ESP32-C6 | INA228 | 3.3 V logic, GND, SDA and SCL. Connect ALE only if required by the board's address/alert configuration. |
-| XIAO ESP32-C6 | SPI display | Display power and GND, plus the SPI clock/data and the display control signals (typically CS, D/C and reset). |
-| USB-C cable | XIAO ESP32-C6 | USB power and firmware programming. |
+## Enclosure
 
-The exact XIAO GPIO assignments, display header pin order, and whether the display uses 3.3 V or another supply are **not recorded in this folder yet**. Use the firmware's board configuration and the display datasheet to complete the pin-by-pin wiring table before soldering. Do not connect an unknown display supply pin directly to 3.3 V or 5 V.
+The enclosure is a two-piece 3D-printed case with a shallow-angle display mounted to the main body. The XIAO sits in a rear tray with its USB-C port facing the rear. The INA228 board mounts using two screws; the target spacing between its mounting holes is 15 mm.
 
-## Firmware and nanoFramework
+The front accepts two XT60 panel sockets, labelled IN and OUT. The case cut-outs target a 15.6 x 8 mm connector opening and two M3 mounting holes at 20 mm spacing. Check the purchased connector flange and PCB revisions against the CAD before printing. The cover has the PowerMeter V1, IN, and OUT labels and countersunk screw seats.
 
-- [nanoFramework project](https://www.nanoframework.net/) — framework overview and getting started.
+Print the base and cover separately. Check fit of the display, INA228 module, XIAO, and sockets before soldering or applying adhesive. The XIAO is intended to be glued into its rear tray.
+
+### CAD previews
+
+![PowerMeter compact case preview](3D%20Shell/PowerMeterCompact_Preview.png)
+
+![PowerMeter case interior](3D%20Shell/PowerMeterCompact_Inside.png)
+
+## Firmware behavior
+
+- Live voltage, signed current, and signed power readings.
+- Session energy and charge in Wh and Ah, elapsed time, average power, average consumption in mAh/h, and peak absolute current.
+- Session totals start at zero on boot. Hold the button for 2 seconds to reset them.
+- Sensor readings are sampled every 250 ms. The display thread checks for updates every 100 ms and redraws only changed rows.
+- Accumulation uses elapsed time between updates and pauses while sensor reads are failing.
+
+For battery-life estimates, put the INA228 shunt between the battery pack and the device DC/DC converter so converter losses are included. For a 2S pack, use the pack capacity in mAh; connecting cells in series does not double the mAh rating. Measure a representative full wake/sleep cycle before estimating runtime.
+
+## Build and flash
+
+1. Install Visual Studio and the .NET nanoFramework SDK/tooling compatible with this project.
+2. Restore packages: `nuget restore PowerMeter.sln`.
+3. Open `PowerMeter.sln`, select the PowerMeter project and build the Debug configuration.
+4. Build or select a custom ESP32_C6_POWERMETER nanoCLR image that includes the native ST7789V display driver.
+5. Verify the target and image version with nanoFramework Device Explorer or `nanoff --listtargets --platform esp32` before flashing.
+
+The included `nanoCLR.bin` is target-specific. Verify its version and compatibility with the connected XIAO ESP32-C6 before deploying it.
+
+## nanoFramework links
+
+- [.NET nanoFramework](https://www.nanoframework.net/) - framework overview and getting started.
+- [nanoFramework documentation](https://docs.nanoframework.net/) - setup, deployment, and API reference.
 - [nanoFramework source on GitHub](https://github.com/nanoframework/nanoFramework).
-- [nanoFramework documentation](https://docs.nanoframework.net/) — setup, deployment and API reference.
-- **PowerMeter firmware repository:** not linked yet. No firmware project or remote repository is present in this folder. Add its URL here when available.
-
-Once the project-specific firmware link is added, document its supported SDK/runtime version, required NuGet packages, GPIO pin map, and the build/flash steps here. The display driver and INA228 driver configuration should be taken from that source rather than guessed.
-
-## Enclosure and assembly notes
-
-- The enclosure is a two-part 3D-printed design: a main case and a top cover.
-- The display mounts to the main case, near the top, at a slight viewing angle.
-- The XIAO ESP32-C6 sits in a rear tray and is retained with adhesive; its USB-C connector faces the rear opening.
-- The INA228 board is retained by two mounting screws. Check its hole spacing against the board before assembly; the target spacing is 15 mm.
-- Fit the XT60 **IN** and **OUT** sockets at the front. Keep the labels aligned with the corresponding power direction.
-- The cover carries the “PowerMeter V1”, “IN” and “OUT” markings. The lettering is enlarged for printability.
-- Print both parts and check connector, display and PCB clearances before wiring. Use an orientation that leaves the screw bosses and the display supports printable without unnecessary support material.
-
-## Photos and diagrams
-
-No image files are included in this new project folder yet. Add project-owned photos or CAD renders under `assets/` and embed them here, for example:
-
-```markdown
-![PowerMeter assembled](assets/powermeter-assembled.jpg)
-![PowerMeter wiring](assets/powermeter-wiring.png)
-```
-
-Recommended photos: the assembled enclosure from the front, the open enclosure showing the mounted boards, and a close-up of the INA228 terminal labels and XT60 IN/OUT wiring.
+- [This PowerMeter repository](https://github.com/torbacz/PowerMeter).
 
 ## Before first power-up
 
-1. Confirm the exact INA228 module schematic and identify the current path and voltage-sense terminal.
-2. Confirm the display supply voltage and signal pin order from its datasheet.
-3. Fill in the pin-by-pin wiring table from the firmware configuration.
-4. Check for shorts and verify polarity with a multimeter before connecting a battery or load.
-5. Start with a current-limited supply and a low-risk test load; verify the displayed voltage/current readings before normal use.
-
+1. Verify the exact INA228 screw-terminal mapping and display pinout against their board documentation.
+2. Check supply polarity and continuity with a multimeter.
+3. Verify the power-path wiring and expected current/voltage ratings for both XT60 sockets and the INA228 breakout.
+4. Start with a current-limited supply and a low-risk test load. Confirm readings before connecting the intended battery and load.
